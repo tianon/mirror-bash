@@ -621,6 +621,8 @@ tgetent (char *bp, char *name)
 	{
 	  close (fd);
 	  free (buf.beg);
+	  if (term != name)
+	    free (term);
 	  if (entbufsize)
 	    {
 	      free (termentbuf);		/* XXX */

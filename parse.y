@@ -7181,15 +7181,16 @@ parse_compound_assignment (size_t *retlenp)
 	}
       if (tok != WORD && tok != ASSIGNMENT_WORD)
 	{
+	  exec_restore_parser_state (&ps);
 	  current_token = tok;	/* for error reporting */
 	  if (tok == yacc_EOF)	/* ( */
-	    parser_error (orig_line_number, _("unexpected EOF while looking for matching `)'"));
-	    /* XXX - reset_parser here, even at EOF? */
-	  else
 	    {
-	      yyerror(NULL);	/* does the right thing */
-	      ps.pushed_strings = NULL;		/* freed by reset_parser */
+	      parser_error (orig_line_number, _("unexpected EOF while looking for matching `)'"));
+	      reset_parser ();
 	    }
+	  else
+	    yyerror(NULL);	/* does the right thing */
+
 	  if (wl)
 	    dispose_words (wl);
 	  wl = &parse_string_error;

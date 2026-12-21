@@ -1442,13 +1442,11 @@ only_filename:
   /* If there is only a directory name, return it. */
   if (*filename == '\0')
     {
-      result = (char **) realloc ((char *) result, 2 * sizeof (char *));
-      if (result == NULL)
-	{
-	  if (free_dirname)
-	    free (directory_name);
-	  return (NULL);
-	}
+      new_result = (char **) realloc ((char *) result, 2 * sizeof (char *));
+      if (new_result == NULL)
+	goto memory_error;
+      result = new_result;
+
       /* If we have a directory name with quoted characters, and we are
 	 being called recursively to glob the directory portion of a pathname,
 	 we need to dequote the directory name before returning it so the

@@ -2926,7 +2926,8 @@ execute_list (COMMAND *command, int asynchronous, int pipe_in, int pipe_out, str
       first = cstack[csind++];
       exec_result = execute_command (first);
 #if defined (JOB_CONTROL)
-      if (job_control && interactive && first->value.Connection->connector == ';')
+      if (job_control && interactive && \
+      	first->type == cm_connection && first->value.Connection->connector == ';')
 	notify_and_cleanup (-1);
 #endif
       QUIT;

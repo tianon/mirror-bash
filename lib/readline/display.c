@@ -3196,6 +3196,9 @@ rl_message (const char *format, ...)
 int
 rl_clear_message (void)
 {
+  if (rl_display_prompt == rl_prompt && saved_local_prompt == NULL)
+    return 0;	/* nothing to do? */
+
   rl_display_prompt = rl_prompt;
   if (msg_saved_prompt)
     {

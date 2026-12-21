@@ -13727,3 +13727,73 @@ shell.c
 	  of these startup (and exit) files
 	  Requested several times over the past decade; e.g.,
 	  https://savannah.gnu.org/support/?108134
+
+				   12/13
+				   -----
+execute_cmd.c
+	- execute_list: when checking whether we have a list and should notify
+	  about terminated or stopped jobs, make sure the command type is
+	  cm_connection before checking the connector
+	  Report from James Swan <admin@blackswan.dev>
+
+				   12/14
+				   -----
+lib/readline/util.c
+	- _rl_abort_internal: unset the states that call rl_message before
+	  calling rl_longjmp back to the top level
+
+lib/readline/display.c
+	- rl_clear_message: if rl_display_prompt is already rl_prompt, and
+	  there is no saved local prompt, return right away because there's
+	  nothing to restore
+	  Report from James Swan <admin@blackswan.dev>
+
+parse.y
+	- parse_compound_assignment: if we get something that's not a WORD or
+	  ASSIGNMENT_WORD, we're going to longjmp, so call
+	  exec_restore_parser_state() so we can free up any memory we
+	  allocated with save_parser_state() and not touch the pushed string
+	  list, which might have been modified out from under us.
+	  We could call flush_parser_state(), but this is good enough.
+	  Report from Petr Vaganov <petrvaganoff@gmail.com>
+
+				   12/15
+				   -----
+stringlib.c
+	- strip_trailing: when testing LEN against 0, make sure to cast it to
+	  ssize_t so it can go negative
+
+				   12/16
+				   -----
+lib/glob/glob.c
+	- glob_filename: make sure to free RESULT if realloc fails
+	  Report from Andreas Gaiser <andreas.gaiser@qt.io>
+
+lib/termcap/termcap.c
+	- tgetent: if we find a tc= entry that doesn't resolve to an existing
+	  termcap entry, make sure we free the value before returning an error
+	  Report from Andreas Gaiser <andreas.gaiser@qt.io>
+
+subst.c
+	- string_extract_verbatim: to protect against byte sequences that don't
+	  compose valid multibyte characters in the separator list, go through
+	  CHARLIST one character at a time and only store valid wide characters
+	  in WCHARLIST. Invalid bytes in the string will still be split by
+	  comparing them to the original CHARLIST.
+	  Report and fix from Tk <tk.oss.developer@gmail.com>
+
+				   12/21
+				   -----
+lib/sh/casemod.c
+	- sh_modcase: use mb_cur_max to size the return buffer instead of
+	  assuming a max of two bytes per input byte
+
+lib/readline/vi_mode.c
+	- rl_vi_unix_word_rubout: if we are in vi insert mode, and point is
+	  `between' a word character and a non-word boundary character, use
+	  the preceding word character in the test to determine whether to
+	  skip back over a word, so we don't just stick there and do nothing.
+	  The new code always deletes something if the immediately previous
+	  character is a word character.
+	  Report and patch from Gioele Bernardini <GioeleBernardini@outlook.it>
+

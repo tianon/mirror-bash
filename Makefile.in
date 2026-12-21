@@ -185,8 +185,8 @@ COVERAGE_OUT = doc/coverage
 
 # these need CC=clang
 LSAN_CC = clang
-LSAN_XCFLAGS = -fsanitize=leak -fno-common -fno-omit-frame-pointer -fno-optimize-sibling-calls
-LSAN_XLDFLAGS = -fsanitize=leak
+LSAN_XCFLAGS = -fsanitize=address -fno-common -fno-omit-frame-pointer -fno-optimize-sibling-calls
+LSAN_XLDFLAGS = -fsanitize=address
 
 MKDEP = $(SUPPORT_SRC)mkdep
 MKDEP_CC = ${CC}

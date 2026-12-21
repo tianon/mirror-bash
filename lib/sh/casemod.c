@@ -1,6 +1,6 @@
 /* casemod.c -- functions to change case of strings */
 
-/* Copyright (C) 2008-2022 Free Software Foundation, Inc.
+/* Copyright (C) 2008-2026 Free Software Foundation, Inc.
 
    This file is part of GNU Bash, the Bourne Again SHell.
 
@@ -125,7 +125,7 @@ sh_modcase (const char *string, char *pat, int flags)
   end = strlen (string);
   mb_cur_max = MB_CUR_MAX;
 
-  ret = (char *)xmalloc (2*end + 1);
+  ret = (char *)xmalloc (mb_cur_max * end + 1);
   retind = 0;
 
   /* See if we are supposed to split on alphanumerics and operate on each word */

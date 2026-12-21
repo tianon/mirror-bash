@@ -1236,12 +1236,31 @@ string_extract_verbatim (const char *string, size_t slen, size_t *sindex, char *
 	    {
 	      if (wcharlist == 0)
 		{
-		  size_t len;
-		  len = mbstowcs (wcharlist, charlist, 0);
-		  if (len == -1)
-		    len = 0;
-		  wcharlist = (wchar_t *)xmalloc (sizeof (wchar_t) * (len + 1));
-		  mbstowcs (wcharlist, charlist, len + 1);
+		  size_t clen, n, mblen;
+		  const char *s;
+		  mbstate_t ps;
+
+		  clen = strlen (charlist);
+		  wcharlist = (wchar_t *)xmalloc (sizeof (wchar_t) * (clen + 1));
+		  memset (&ps, 0, sizeof (ps));
+
+		  /* Go through CHARLIST one multibyte character at a time,
+		     converting and saving valid wide characters and skipping
+		     invalid wide characters (the MB_INVALIDCH test above will
+		     compare them as single bytes). */
+		  for (s = charlist, n = 0; *s; )
+		    {
+		      mblen = mbrtowc (wcharlist + n, s, clen - (s - charlist), &ps);
+		      if (MB_INVALIDCH (mblen))
+			{
+			  memset (&ps, 0, sizeof (ps));		/* XXX */
+			  s++;
+			  continue;
+			}
+		      n++;		/* valid wide characters */
+		      s += mblen;
+		    }
+		  wcharlist[n] = L'\0';
 		}
 
 	      if (wcschr (wcharlist, wc))

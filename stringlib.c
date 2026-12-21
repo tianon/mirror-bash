@@ -261,7 +261,7 @@ strip_leading (char *string)
 void
 strip_trailing (char *string, size_t len, int newlines_only)
 {
-  while (len >= 0)
+  while ((ssize_t)len >= 0)
     {
       if ((newlines_only && string[len] == '\n') ||
 	  (!newlines_only && whitespace (string[len])))

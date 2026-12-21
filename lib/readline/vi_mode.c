@@ -1754,7 +1754,7 @@ rl_vi_delete (int count, int key)
 int
 rl_vi_unix_word_rubout (int count, int key)
 {
-  int orig_point;
+  int orig_point, start;
 
   if (rl_point == 0)
     rl_ding ();
@@ -1766,6 +1766,8 @@ rl_vi_unix_word_rubout (int count, int key)
 
       while (count--)
 	{
+	  start = rl_point;
+
 	  /* This isn't quite what ksh93 does but it seems to match what the
 	     Posix description of sh specifies, with a few accommodations
 	     for sequences of whitespace characters between words and at
@@ -1785,11 +1787,16 @@ rl_vi_unix_word_rubout (int count, int key)
 
 	  /* If we are at a word boundary (whitespace/punct), move backward
 	     past a sequence of word boundary characters.  If we are at the
-	     end of a word (non-word boundary), move back to a word boundary */
-	  if (rl_point > 0 && vi_unix_word_boundary (rl_line_buffer[rl_point]))
+	     end of a word (non-word boundary), move back to a word boundary.
+	     In insertion mode point can sit between the end of a word and a
+	     boundary character (e.g., `foo|"' or `foo| bar'); nothing has been
+	     skipped yet, so treat that as being at the end of a word instead
+	     of deleting nothing. */
+	  if (rl_point > 0 && vi_unix_word_boundary (rl_line_buffer[rl_point]) &&
+		(rl_point < start || vi_unix_word_boundary (rl_line_buffer[rl_point - 1])))
 	    while (rl_point && vi_unix_word_boundary (rl_line_buffer[rl_point - 1]))
 	      rl_point--;
-	  else if (rl_point > 0 && vi_unix_word_boundary (rl_line_buffer[rl_point]) == 0)
+	  else if (rl_point > 0 && vi_unix_word_boundary (rl_line_buffer[rl_point - 1]) == 0)
 	    while (rl_point > 0 && (vi_unix_word_boundary (rl_line_buffer[rl_point - 1]) == 0))
 	      _rl_vi_backup_point ();
 	}

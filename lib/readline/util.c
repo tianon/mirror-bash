@@ -114,6 +114,8 @@ _rl_abort_internal (void)
   rl_last_func = (rl_command_func_t *)NULL;
   _rl_command_to_execute = 0;
 
+  RL_UNSETSTATE (RL_STATE_ISEARCH|RL_STATE_NSEARCH|RL_STATE_NUMERICARG|RL_STATE_MOREINPUT|RL_STATE_READSTR);
+
   _rl_longjmp (_rl_top_level, 1);
 }
 
